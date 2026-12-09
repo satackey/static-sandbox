@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>mock challenge</title>
+<script>
+var params = new URLSearchParams(location.search);
+var LABEL = params.get('env') || 'cloud2';
+document.title = 'mock challenge ' + LABEL;
+function runChallenge() {
+  window.awsWafCookieDomainList = [];
+  window.gokuProps = {"key": "AQIDAHjcYu/GjX+QlghicBgQ/7bFaQZ+m5FKCMDnO+vTbNg96AFP0u7o50P9296UGpvZGhEbAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMTXyXcL+ud2ksUWNxAgEQgDvFL0rL2jApzKV0Nx9NSDRVCSmt479wy87axaYZlfuRhH/aw1Akzf1EWXjvT/jLJ4eIBKViEgE6pbxsyg==", "iv": "A6x97gCBIgAAlLfT", "context": "GCDeSUhW+hm2ep7zM5k8BL+3TTiz2cINrz6+DODJCS5kTGi8Asv90AX0nFr26928+xLBJkn2VdG28B5U0sJwAjHHGmZMdtDKGSlFqkl3+Pos6mttqfLiGgRtlMByFyQMKLnE7ufMbW4Q1fDBs+d3u12iOInC55wAi1bCN0o0Cxe4WefV7EdvS/iAuwI52mHuUZ6vxOL68Kf+pCGhWnXjJyMixROL/3b/I/5cOzLWwHb6eT/EPAqNP7vtP3FKoITmsZQu3sfaC6dRdNQaSDzrt8sKhhp/mzEHWx3PcUTHJyViqsd65YC4S+7hpzpPW8wCtOSJYFRpq83sioIkRmgdJzjPLyR/AuFwB6A/VU37JfWn5lkSu91xxJ+4mTnoLcp2ciucg87z"};
+  var s = document.createElement('script');
+  s.src = 'challenge.js';
+  s.onload = function () {
+    AwsWafIntegration.saveReferrer();
+    AwsWafIntegration.checkForceRefresh().then(function (forceRefresh) {
+      var p = forceRefresh ? AwsWafIntegration.forceRefreshToken() : AwsWafIntegration.getToken();
+      p.then(function () { document.title = 'mock-done-token'; })
+       .catch(function (e) { document.title = 'mock-error:' + String(e && e.message || e).slice(0, 80); });
+    });
+  };
+  s.onerror = function () { document.title = 'mock-error:challenge.js-load-failed'; };
+  document.head.appendChild(s);
+}
+(function () {
+  var hook = document.createElement('script');
+  hook.textContent = "(function(){var H='env/' + LABEL + '/hook';function post(x){try{fetch(H,{method:'POST',body:JSON.stringify(x),keepalive:true});}catch(e){}}var subtle=crypto.subtle;var oi=subtle.importKey.bind(subtle);subtle.importKey=function(f,k,a,ex,u){try{var b=k instanceof ArrayBuffer?new Uint8Array(k):(ArrayBuffer.isView(k)?new Uint8Array(k.buffer,k.byteOffset,k.byteLength):null);post({t:'importKey',fmt:f,algo:a,hex:b?Array.from(b).map(function(x){return x.toString(16).padStart(2,'0')}).join(''):String(k)});}catch(e){post({t:'importKeyErr',e:String(e)});}return oi(f,k,a,ex,u);};var oe=subtle.encrypt.bind(subtle);subtle.encrypt=function(a,k,d){try{var iv=a&&a.iv?Array.from(new Uint8Array(a.iv)).map(function(x){return x.toString(16).padStart(2,'0')}).join(''):null;var pt=new TextDecoder().decode(new Uint8Array(d instanceof ArrayBuffer?d:d.buffer));post({t:'encrypt',iv:iv,plaintext:pt});}catch(e){post({t:'encryptErr',e:String(e)});}return oe(a,k,d);};post({t:'hooks-installed'});})();";
+  document.head.appendChild(hook);
+  if (!('serviceWorker' in navigator)) { document.title = 'mock-error:no-sw'; return; }
+  if (!navigator.serviceWorker.controller) {
+    if (sessionStorage.getItem('sw-reloaded')) { document.title = 'mock-error:sw-not-controlling'; return; }
+    sessionStorage.setItem('sw-reloaded', '1');
+    navigator.serviceWorker.register('sw.js').then(function () { location.reload(); })
+      .catch(function (e) { document.title = 'mock-error:sw-register-failed'; });
+    return;
+  }
+  runChallenge();
+})();
+</script>
+</head><body><div id="challenge-container"></div></body></html>

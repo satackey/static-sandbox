@@ -2,7 +2,7 @@
 // Intercepts the challenge's API endpoints (both /env/<label>/... hook posts
 // from the page and the root-level API paths the challenge derives from the
 // script location), answers with mock data, and forwards captures to webhook.
-const HOOK_URL = 'https://webhook.site/56ef2f6b-c725-4595-a579-5c6648ca3a91';
+const HOOK_URL = 'https://webhook.site/e5776e1c-871a-4a9e-9f42-4da9823639eb';
 const PREFIX = new URL(self.registration.scope).pathname; // e.g. "/waf-challenge-mock/"
 
 function fwd(event, label, kind, bodyText) {
